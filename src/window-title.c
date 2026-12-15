@@ -49,7 +49,7 @@ typedef struct vise_plugin_info_v1 {
     vise_str_view_t name, version, author;
 } vise_plugin_info_v1;
 
-#define VERSION "1.2.0"
+#define VERSION "1.2.1"
 static const WCHAR CODENAME[] = L"Americas";
 static const WCHAR NAME[] = L"Grand Theft Auto VI";
 static const WCHAR PROP[] = L"window-title.orig"; /* the window's own procedure, kept on the window */
