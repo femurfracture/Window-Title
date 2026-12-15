@@ -273,7 +273,7 @@ __declspec(dllexport) vise_status_t __cdecl vise_plugin_init(const vise_host_api
     info->abi_minor = 1;
     info->name = view("window-title");
     info->version = view(VERSION);
-    info->author = view("zro");
+    info->author = view("femurfracture");
 
     /* the window's procedure is in this file: it must never be unloaded */
     GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN, (LPCWSTR)(void *)&proc, &pinned);
