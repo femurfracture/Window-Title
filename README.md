@@ -34,7 +34,7 @@ Run `build.cmd`. It needs the Visual Studio C++ tools and makes `out\window-titl
 
 ## Credits
 
-- Made by femurfracture, for [Ignition](https://github.com/zro-zro-zro-zro/Ignition).
+- Made by femurfracture, for [Ignition](https://github.com/femurfracture/Ignition).
 - [VISE](https://github.com/letilav0/VISE), the mod loader, by Letilav. The plugin declares the few parts of VISE's
   C ABI it needs (MIT).
 
