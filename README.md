@@ -3,9 +3,11 @@
 A VISE plugin that keeps the game's window titled **Grand Theft Auto VI**, with the game's logo as its icon.
 
 The game names its window after its codename, "Americas", and larp writes that title again every second, with its
-frame rate after it. A launcher that renames the window from outside, like Ignition, always loses that race for a
-moment, so the title flips between the two. This plugin runs inside the game and changes every new title before
-Windows shows it, so the window never shows "Americas".
+frame rate after it. Ignition already names the window from outside, but the old title can show for a moment each time.
+This plugin runs inside the game and changes every new title before Windows shows it, so the window never shows
+"Americas". With Ignition it's optional polish. It also works without Ignition.
+
+It knows the title of the victory-bogdy build ("GRAND THEFT AUTO 6 - BY BOGDY") and replaces that one as well.
 
 It does the same with the window's icon. The game puts its own icon back in the top left corner, and the plugin
 turns every icon the game sets into the game's logo.

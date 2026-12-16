@@ -6,6 +6,8 @@
  * title flips back and forth. This plugin runs inside the game: it catches every new title before Windows shows it
  * (WM_SETTEXT, by subclassing the window) and puts "Grand Theft Auto VI" in place of "Americas".
  *
+ * victory-bogdy titles the window "GRAND THEFT AUTO 6 - BY BOGDY" in place of the codename: that is replaced too.
+ *
  * The same goes for the window's icon: the plugin puts the logo in its own file (logo.ico, resource 1) on the window,
  * and every icon the game or another program sets later (WM_SETICON) becomes the logo too.
  *
@@ -49,9 +51,10 @@ typedef struct vise_plugin_info_v1 {
     vise_str_view_t name, version, author;
 } vise_plugin_info_v1;
 
-#define VERSION "1.2.1"
+#define VERSION "1.2.2"
 static const WCHAR CODENAME[] = L"Americas";
 static const WCHAR NAME[] = L"Grand Theft Auto VI";
+static const WCHAR *const TITLES[] = { CODENAME, NAME, L"GRAND THEFT AUTO 6 - BY BOGDY", L"GRAND THEFT AUTO VI - BY BOGDY" };
 static const WCHAR PROP[] = L"window-title.orig"; /* the window's own procedure, kept on the window */
 static const WCHAR NAMED[] = L"window-title.taskbar"; /* the taskbar identity is on the window */
 static const WCHAR APP_ID[] = L"CNF.Ignition.Launcher"; /* Ignition's (Native.AppId), as Ignition gives Darner's window */
@@ -68,6 +71,14 @@ static BOOL starts(const WCHAR *s, const WCHAR *prefix)
 {
     int n = lstrlenW(prefix);
     return s && CompareStringOrdinal(s, min(lstrlenW(s), n), prefix, n, FALSE) == CSTR_EQUAL;
+}
+
+/* what follows the game's name in a title of its window, or NULL for any other window */
+static const WCHAR *after_name(const WCHAR *title)
+{
+    for (int i = 0; i < (int)(sizeof TITLES / sizeof TITLES[0]); i++)
+        if (starts(title, TITLES[i])) return title + lstrlenW(TITLES[i]);
+    return NULL;
 }
 
 /* where larp's frame rate starts in the rest of a title (" | ... fps"), or NULL */
@@ -88,9 +99,7 @@ static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM w, LPARAM l)
     if (!orig) return DefWindowProcW(hwnd, msg, w, l);
     if (msg == WM_SETTEXT && l)
     {
-        const WCHAR *text = (const WCHAR *)l, *rest = NULL;
-        if (starts(text, CODENAME)) rest = text + lstrlenW(CODENAME);
-        else if (starts(text, NAME)) rest = text + lstrlenW(NAME);
+        const WCHAR *rest = after_name((const WCHAR *)l);
         if (rest)
         {
             WCHAR buf[512];
@@ -118,7 +127,7 @@ static BOOL game_title(HWND hwnd)
 {
     WCHAR title[256];
     if (InternalGetWindowText(hwnd, title, 256) <= 0) return FALSE;
-    return starts(title, CODENAME) || starts(title, NAME);
+    return after_name(title) != NULL;
 }
 
 static void put(IPropertyStore *store, DWORD pid, const WCHAR *value)
@@ -158,7 +167,7 @@ static void CALLBACK made(HWINEVENTHOOK hook, DWORD ev, HWND hwnd, LONG obj, LON
     if (!IsWindowVisible(hwnd) && game_title(hwnd)) identity(hwnd);
 }
 
-/* the game's window: one of this process's, titled with the codename or the name */
+/* the game's window: one of this process's, known by its title */
 static BOOL CALLBACK each(HWND hwnd, LPARAM unused)
 {
     DWORD pid = 0;
@@ -175,7 +184,7 @@ static BOOL CALLBACK each(HWND hwnd, LPARAM unused)
     }
     if ((WNDPROC)GetWindowLongPtrW(hwnd, GWLP_WNDPROC) == proc) return TRUE;
     if (InternalGetWindowText(hwnd, title, 256) <= 0) return TRUE;
-    if (!starts(title, CODENAME) && !starts(title, NAME)) return TRUE;
+    if (!after_name(title)) return TRUE;
     LONG_PTR orig = GetWindowLongPtrW(hwnd, GWLP_WNDPROC);
     if (!orig || !SetPropW(hwnd, PROP, (HANDLE)orig)) return TRUE;
     SetWindowLongPtrW(hwnd, GWLP_WNDPROC, (LONG_PTR)proc);
